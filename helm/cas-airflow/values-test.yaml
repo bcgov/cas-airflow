@@ -21,6 +21,9 @@ airflow:
       value: "/opt/airflow/dags:/opt/airflow/dag_bundles"
     - name: ENVIRONMENT
       value: test
+    # Git-dagBundles warn on an empty GIT_DEFAUlT connection, even if connecting to public repos
+    - name: "AIRFLOW_CONN_GIT_DEFAULT"
+      value: "git://"
 
   workers:
     kubernetes:

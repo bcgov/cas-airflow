@@ -49,6 +49,9 @@ airflow:
     # Allows for the dags to import the common configuration `dags/dag_configuration.py`
     - name: PYTHONPATH
       value: "/opt/airflow/dags:/opt/airflow/dag_bundles"
+    # Git-dagBundles warn on an empty GIT_DEFAUlT connection, even if connecting to public repos
+    - name: "AIRFLOW_CONN_GIT_DEFAULT"
+      value: "git://"
 
   #
   extraEnv: |

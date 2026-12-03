@@ -174,12 +174,6 @@ airflow:
     extraVolumeMounts:
       - name: cas-airflow-dynamic-dags
         mountPath: /opt/airflow/dags/dynamic
-    # Git bundles and sync
-    dagBundleConfigList:
-      - name: local-dags
-        classpath: "airflow.dag_processing.bundles.local.LocalDagBundle"
-        kwargs:
-          path: "/opt/airflow/dags"
 
   postgresql:
     enabled: false

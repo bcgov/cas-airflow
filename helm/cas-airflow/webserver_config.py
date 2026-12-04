@@ -4,7 +4,7 @@ from airflow.providers.fab.auth_manager.security_manager.override import (
 import logging
 from typing import Dict, Any, List, Union
 import os
-from flask_appbuilder.security.manager import AUTH_OAUTH
+from flask_appbuilder.const import AUTH_OAUTH
 
 log = logging.getLogger(__name__)
 log.setLevel(os.getenv("AIRFLOW__LOGGING__FAB_LOGGING_LEVEL", "INFO"))
@@ -41,11 +41,10 @@ def map_roles(team_list: List[int]) -> List[str]:
     }
     return list(set(team_role_map.get(team, FAB_PUBLIC_ROLE) for team in team_list))
 
-# Workaround for Airflow 2.8.1
-# See https://github.com/apache/airflow/issues/36432
 class GithubTeamAuthorizer(FabAirflowSecurityManagerOverride):
     # If you ever want to support other providers, see how it is done here:
     # https://github.com/dpgaspar/Flask-AppBuilder/blob/master/flask_appbuilder/security/manager.py#L550
+    # https://airflow.apache.org/docs/apache-airflow-providers-fab/stable/auth-manager/sso.html
     def get_oauth_user_info(
         self, provider: str, resp: Any
     ) -> Dict[str, Union[str, List[str]]]:
@@ -55,7 +54,7 @@ class GithubTeamAuthorizer(FabAirflowSecurityManagerOverride):
         #   so now we can query the user and teams endpoints for their data.
         # Username and team membership are added to the payload and returned to FAB.
 
-        remote_app = self.appbuilder.sm.oauth_remotes[provider]
+        remote_app = self.oauth_remotes[provider]
         me = remote_app.get("user")
         user_data = me.json()
         team_data = remote_app.get("user/teams")

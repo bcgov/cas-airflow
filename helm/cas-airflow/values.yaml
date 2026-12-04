@@ -49,6 +49,9 @@ airflow:
     # Allows for the dags to import the common configuration `dags/dag_configuration.py`
     - name: PYTHONPATH
       value: "/opt/airflow/dags:/opt/airflow/dag_bundles"
+    # Git-dagBundles warn on an empty GIT_DEFAUlT connection, even if connecting to public repos
+    - name: "AIRFLOW_CONN_GIT_DEFAULT"
+      value: "git://"
 
   #
   extraEnv: |
@@ -171,12 +174,6 @@ airflow:
     extraVolumeMounts:
       - name: cas-airflow-dynamic-dags
         mountPath: /opt/airflow/dags/dynamic
-    # Git bundles and sync
-    dagBundleConfigList:
-      - name: local-dags
-        classpath: "airflow.dag_processing.bundles.local.LocalDagBundle"
-        kwargs:
-          path: "/opt/airflow/dags"
 
   postgresql:
     enabled: false

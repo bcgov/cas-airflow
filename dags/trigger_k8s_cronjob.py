@@ -1,6 +1,6 @@
 from utils.backoff import retry_with_backoff
 from kubernetes import client, config
-from kubernetes.client.rest import ApiException
+from kubernetes.client.exceptions import ApiException
 import datetime
 import time
 import logging

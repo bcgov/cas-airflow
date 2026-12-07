@@ -242,5 +242,6 @@ devops:
       memory: 64Mi
 
 terraform-bucket-provision:
+  enabled: false
   terraform:
     namespace_apps: '["airflow-backups", "airflow-logs"]'

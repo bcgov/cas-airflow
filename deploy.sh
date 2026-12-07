@@ -4,6 +4,7 @@
 ### and deploy the helm chart with the required values.
 set -euo pipefail
 
+: "${TERRAFORM_PROVISION:=false}"
 git_sha1=$(git rev-parse HEAD)
 
 helm dep up ./helm/cas-airflow
@@ -27,4 +28,5 @@ helm upgrade --install --timeout 900s \
   --set namespaces.cif="$CIF_NAMESPACE_PREFIX-$ENVIRONMENT" \
   --set namespaces.obps="$OBPS_NAMESPACE_PREFIX-$ENVIRONMENT" \
   --set airflow.defaultAirflowTag="$git_sha1" \
+  --set terraform-bucket-provision.enabled="$TERRAFORM_PROVISION" \
   cas-airflow ./helm/cas-airflow

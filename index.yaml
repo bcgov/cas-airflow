@@ -27,6 +27,32 @@ entries:
     - https://github.com/bcgov/cas-airflow/releases/download/cas-airflow-3.4.0-cas.1/cas-airflow-3.4.0-cas.1.tgz
     version: 3.4.0-cas.1
   - apiVersion: v2
+    appVersion: 3.4.0
+    created: "2026-12-07T18:54:41.348268309Z"
+    dependencies:
+    - name: airflow
+      repository: https://airflow.apache.org/
+      version: 1.22.0
+    - condition: terraform-bucket-provision.enabled
+      name: terraform-bucket-provision
+      repository: https://bcgov.github.io/cas-pipeline/
+      version: 0.1.3
+    description: Helm chart to deploy cas' flavour of airflow, compatible with OpenShift
+      4. This chart uses the vanilla airflow chart and adds cas' own templates and
+      values.
+    digest: 01514e4f988e26c46efa00c04bd28fa79475eb9082d3001da647d6cfa0e66454
+    icon: https://www.astronomer.io/static/airflowNewA.png
+    keywords:
+    - airflow
+    - cas
+    - ggircs
+    - bcgov
+    name: cas-airflow
+    type: application
+    urls:
+    - https://github.com/bcgov/cas-airflow/releases/download/cas-airflow-3.4.0-cas.1/cas-airflow-3.4.0-cas.1.tgz
+    version: 3.4.0-cas.1
+  - apiVersion: v2
     appVersion: 3.3.0
     created: "2026-08-10T20:33:48.038081111Z"
     dependencies:
@@ -1195,4 +1221,4 @@ entries:
     urls:
     - https://github.com/bcgov/cas-airflow/releases/download/cas-airflow-dag-trigger-0.1.0/cas-airflow-dag-trigger-0.1.0.tgz
     version: 0.1.0
-generated: "2026-11-25T16:23:44.611828485Z"
+generated: "2026-12-07T18:54:41.348710536Z"

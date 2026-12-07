@@ -21,6 +21,9 @@ airflow:
       value: "/opt/airflow/dags:/opt/airflow/dag_bundles"
     - name: ENVIRONMENT
       value: dev
+    # Git-dagBundles warn on an empty GIT_DEFAUlT connection, even if connecting to public repos
+    - name: "AIRFLOW_CONN_GIT_DEFAULT"
+      value: "git://"
 
   workers:
     kubernetes:
@@ -58,27 +61,32 @@ airflow:
           repo_url: "https://github.com/BCgov/cas-airflow.git"
           subdir: "dags"
           tracking_ref: "develop"
+          sparse_dirs: '["dags"]'
       - name: git-reg-dags
         classpath: "airflow.providers.git.bundles.git.GitDagBundle"
         kwargs:
           repo_url: "https://github.com/BCgov/cas-registration.git"
           subdir: "dags"
           tracking_ref: "develop"
+          sparse_dirs: '["dags"]'
       - name: git-cif-dags
         classpath: "airflow.providers.git.bundles.git.GitDagBundle"
         kwargs:
           repo_url: "https://github.com/BCgov/cas-cif.git"
           subdir: "dags"
           tracking_ref: "develop"
+          sparse_dirs: '["dags"]'
       - name: git-data-warehouse-dags
         classpath: "airflow.providers.git.bundles.git.GitDagBundle"
         kwargs:
           repo_url: "https://github.com/BCgov/cas-data-warehouse.git"
           subdir: "dags"
           tracking_ref: "develop"
+          sparse_dirs: '["dags"]'
       - name: git-ggircs-dags
         classpath: "airflow.providers.git.bundles.git.GitDagBundle"
         kwargs:
           repo_url: "https://github.com/BCgov/cas-ggircs.git"
           subdir: "dags"
           tracking_ref: "develop"
+          sparse_dirs: '["dags"]'

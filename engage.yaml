@@ -1,0 +1,3 @@
+deploy:
+  file: deploy.sh
+  timeout: 1800

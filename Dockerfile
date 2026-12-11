@@ -1,3 +1,3 @@
-FROM apache/airflow:3.4.0
+FROM apache/airflow:3.4.1
 
 COPY --chown=airflow:root ./dags /opt/airflow/dags

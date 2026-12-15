@@ -1,6 +1,6 @@
 import logging
 import os
-from typing import Any, Dict, List, Union
+from typing import Any, Dict, List, Union, override
 
 from airflow.providers.fab.auth_manager.fab_auth_manager import FabAuthManager
 from airflow.providers.fab.auth_manager.models import User
@@ -8,7 +8,6 @@ from airflow.providers.fab.auth_manager.security_manager.override import (
     FabAirflowSecurityManagerOverride,
 )
 from flask_appbuilder.const import AUTH_OAUTH
-from typing_extensions import override
 
 log = logging.getLogger(__name__)
 log.setLevel(os.getenv("AIRFLOW__LOGGING__FAB_LOGGING_LEVEL", "INFO"))

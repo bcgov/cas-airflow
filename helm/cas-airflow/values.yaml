@@ -47,8 +47,9 @@ airflow:
     - name: AIRFLOW__DAG_PROCESSOR__DAG_BUNDLE_STORAGE_PATH
       value: "/opt/airflow/dag_bundles"
     # Allows for the dags to import the common configuration `dags/dag_configuration.py`
+    # and Airflow to import `webserver_config.yaml`.
     - name: PYTHONPATH
-      value: "/opt/airflow/dags:/opt/airflow/dag_bundles"
+      value: "/opt/airflow/dags:/opt/airflow/dag_bundles:/opt/airflow"
     # Git-dagBundles warn on an empty GIT_DEFAUlT connection, even if connecting to public repos
     - name: "AIRFLOW_CONN_GIT_DEFAULT"
       value: "git://"
@@ -57,6 +58,18 @@ airflow:
   extraEnv: |
     - name: DYNAMIC_DAGS_PATH
       value: {{ .Values.dynamicDagsPath }}
+
+  # Volumes and mounts for all containers
+  extraVolumes:
+    - name: api-server-config
+      configMap:
+        name: "{{ .Release.Name }}-api-server-config"
+        defaultMode: 420
+  extraVolumeMounts:
+    - name: api-server-config
+      readOnly: true
+      mountPath: /opt/airflow/webserver_config.py
+      subPath: webserver_config.py
 
   # Images
   images:
@@ -185,7 +198,7 @@ airflow:
       min_serialized_dag_update_interval: 10
       min_serialized_dag_fetch_interval: 5
       dags_are_paused_at_creation: False
-      auth_manager: "airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager"
+      auth_manager: "webserver_config.CasGitAuthManager"
     logging:
       # The log level should not be decreased to INFO/DEBUG,
       # or only temporarily, as the airflow sheduler is very verbose,

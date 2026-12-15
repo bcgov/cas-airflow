@@ -63,7 +63,7 @@ airflow:
   extraVolumes:
     - name: api-server-config
       configMap:
-        name: "{{ .Release.Name }}-api-server-config"
+        name: "{{ .Release.Name }}-api-server"
         defaultMode: 420
   extraVolumeMounts:
     - name: api-server-config

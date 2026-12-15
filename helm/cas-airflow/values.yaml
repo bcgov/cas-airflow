@@ -60,12 +60,12 @@ airflow:
       value: {{ .Values.dynamicDagsPath }}
 
   # Volumes and mounts for all containers
-  extraVolumes:
+  volumes:
     - name: api-server-config
       configMap:
-        name: "{{ .Release.Name }}-api-server"
+        name: cas-airflow-api-server-config"
         defaultMode: 420
-  extraVolumeMounts:
+  volumeMounts:
     - name: api-server-config
       readOnly: true
       mountPath: /opt/airflow/webserver_config.py

@@ -7,7 +7,6 @@ from airflow.providers.fab.auth_manager.models import User
 from airflow.providers.fab.auth_manager.security_manager.override import (
     FabAirflowSecurityManagerOverride,
 )
-from airflow.providers.fab.auth_manager.models import User
 from flask_appbuilder.const import AUTH_OAUTH
 from typing_extensions import override
 

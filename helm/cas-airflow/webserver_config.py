@@ -115,8 +115,11 @@ class ApiUserAuthManager(FabAuthManager):
 
         if username in ALLOWED_API_USERS and password:
             # Check DB user to authenticate
+            rotate_session_id = False
             db_user = self.security_manager.find_user(username=username)
             if db_user and db_user.password:
-                return self.security_manager.auth_user_db(username, password)
+                return self.security_manager.auth_user_db(
+                    username, password, rotate_session_id
+                )
 
         return None

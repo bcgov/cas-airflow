@@ -1,10 +1,15 @@
+import logging
+import os
+from typing import Any, Dict, List, Union
+
+from airflow.providers.fab.auth_manager.fab_auth_manager import FabAuthManager
+from airflow.providers.fab.auth_manager.models import User
 from airflow.providers.fab.auth_manager.security_manager.override import (
     FabAirflowSecurityManagerOverride,
 )
-import logging
-from typing import Dict, Any, List, Union
-import os
+from airflow.providers.fab.auth_manager.models import User
 from flask_appbuilder.const import AUTH_OAUTH
+from typing_extensions import override
 
 log = logging.getLogger(__name__)
 log.setLevel(os.getenv("AIRFLOW__LOGGING__FAB_LOGGING_LEVEL", "INFO"))
@@ -86,3 +91,32 @@ OAUTH_PROVIDERS = [
         },
     },
 ]
+
+# from Values.airflow.createUserJob.defaultUser.username
+ALLOWED_API_USERS = {"cas-airflow-admin"}
+
+
+class ApiUserAuthManager(FabAuthManager):
+    @override
+    def create_token(self, headers: dict[str, str], body: dict[str, Any]) -> User | None:
+        """
+        Return the authenticated user for a given payload.
+
+        Implement your own custom token creation logic here.
+        """
+        # Built-in response with Oauth
+        user = super().create_token(headers=headers, body=body)
+        if user:
+            return user
+
+        # Response if username/pass
+        username = body.get("username")
+        password = body.get("password")
+
+        if username in ALLOWED_API_USERS and password:
+            # Check DB user to authenticate
+            db_user = self.security_manager.find_user(username=username)
+            if db_user and db_user.password:
+                return self.security_manager.auth_user_db(username, password)
+
+        return None

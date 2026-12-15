@@ -95,13 +95,14 @@ OAUTH_PROVIDERS = [
 ALLOWED_API_USERS = {"cas-airflow-admin"}
 
 
-class ApiUserAuthManager(FabAuthManager):
+class CasGitAuthManager(FabAuthManager):
     @override
     def create_token(self, headers: dict[str, str], body: dict[str, Any]) -> User | None:
         """
         Return the authenticated user for a given payload.
 
-        Implement your own custom token creation logic here.
+        If user is authenticated with GitHub, use the built-in token response.
+        If not, check against known API users and authenticate with the DB.
         """
         # Built-in response with Oauth
         user = super().create_token(headers=headers, body=body)

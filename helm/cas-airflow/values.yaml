@@ -63,7 +63,7 @@ airflow:
   volumes:
     - name: api-server-config
       configMap:
-        name: cas-airflow-api-server-config"
+        name: cas-airflow-api-server-config
         defaultMode: 420
   volumeMounts:
     - name: api-server-config

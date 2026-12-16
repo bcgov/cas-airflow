@@ -24,6 +24,9 @@ namespaces:
 airflow:
   # uid: 1002490000
   # gid: 1002490000
+  # Value nulling inspired by this upstream PR: https://github.com/apache/airflow/pull/70238,
+  # but it is not part of the chart as of 1.22.0 (expected in next release, date not announced.
+  # Requires `--skip-schema-validation` flag to be set on helm command.
   uid: null
   gid: null
   executor: KubernetesExecutor

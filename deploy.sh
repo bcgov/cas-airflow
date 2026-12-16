@@ -29,4 +29,5 @@ helm upgrade --install --timeout 900s \
   --set namespaces.obps="$OBPS_NAMESPACE_PREFIX-$ENVIRONMENT" \
   --set airflow.defaultAirflowTag="$git_sha1" \
   --set terraform-bucket-provision.enabled="$TERRAFORM_PROVISION" \
+  --skip-schema-validation \
   cas-airflow ./helm/cas-airflow

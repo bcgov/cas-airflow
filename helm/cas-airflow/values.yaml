@@ -22,8 +22,10 @@ namespaces:
 
 # The values we need to override from the airflow defaults
 airflow:
-  uid: 1002490000
-  gid: 1002490000
+  # uid: 1002490000
+  # gid: 1002490000
+  uid: null
+  gid: null
   executor: KubernetesExecutor
 
   # This should match the mounting point of the cas-airflow-dynamic-dags-pvc PVC
@@ -227,7 +229,7 @@ airflow:
       min_file_process_interval: 30
 
     kubernetes_executor:
-      run_as_user: "{{ .Values.uid }}"
+      # run_as_user: "{{ .Values.uid | int64 }}"
       delete_worker_pods: "True"
 
   # Git sync

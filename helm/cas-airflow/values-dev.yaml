@@ -2,8 +2,10 @@
 # override example: helm install -f values-dev.yaml -f values.yaml airflow .
 
 airflow:
-  uid: 1002490000
-  gid: 1002490000
+  # uid: 1002490000
+  # gid: 1002490000
+  uid: null
+  gid: null
 
   config:
     logging:
@@ -25,9 +27,22 @@ airflow:
     # Git-dagBundles warn on an empty GIT_DEFAUlT connection, even if connecting to public repos
     - name: "AIRFLOW_CONN_GIT_DEFAULT"
       value: "git://"
+  securityContexts:
+    pod:
+      runAsUser: null
+      fsGroup: null
+    container:
+      runAsUser: null
+      fsGroup: null
 
   workers:
     kubernetes:
+      securityContexts:
+        pod:
+          runAsUser: null
+          fsGroup: null
+        container:
+          runAsUser: null
       extraVolumeMounts:
         - name: gcs-credentials
           mountPath: /gcs

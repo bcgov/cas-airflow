@@ -1,6 +1,7 @@
 from utils.backoff import retry_with_backoff
 from kubernetes import client, config
 from kubernetes.client.exceptions import ApiException
+import json
 import datetime
 import time
 import logging
@@ -11,7 +12,7 @@ def get_cronjob(cronjob_name, namespace, batchApi):
         cronjobs = batchApi.list_namespaced_cron_job(namespace).items
         for job in cronjobs:
             # cronjob names must be unique
-            if job.metadata.name == cronjob_name:
+            if job.metadata and job.metadata.name == cronjob_name:
                 return job
     except ApiException as e:
         logging.critical(
@@ -27,7 +28,7 @@ def get_pod_name(namespace, pod_label_selector, core_v1):
 
 
 # Creates a job from a cronjob job_template
-def trigger_k8s_cronjob(cronjob_name, namespace):
+def trigger_k8s_cronjob(cronjob_name, namespace, dry_run=False):
     try:
         config.load_incluster_config()
     except:
@@ -39,8 +40,7 @@ def trigger_k8s_cronjob(cronjob_name, namespace):
     if cronjob:
         date_str = datetime.datetime.now().strftime("%Y%m%d%H%M%S")
         # Change the name of the job to be created to show that it was manually created at time: date_str
-        cronjob.spec.job_template.metadata.name = str(
-            date_str + cronjob.metadata.name)[:63]
+        cronjob.spec.job_template.metadata.name = f"{date_str}{cronjob.metadata.name}"[:63]
 
         try:
             # Create an OwnerReference object and add it to the metadata.owner_references list
@@ -63,12 +63,23 @@ def trigger_k8s_cronjob(cronjob_name, namespace):
             )
 
         try:
+            job = client.V1Job(
+                api_version="batch/v1",
+                kind="Job",
+                metadata=cronjob.spec.job_template.metadata,
+                spec=cronjob.spec.job_template.spec
+            )
             # Create a job from the job_template of the cronjob
             created_job = api.create_namespaced_job(
-                namespace=namespace, body=cronjob.spec.job_template)
+                namespace=namespace, body=job, dry_run="All" if dry_run else None)
         except ApiException as e:
             logging.critical(
                 "Exception when calling BatchV1Api->create_namespaced_job: %s\n" % e)
+
+        if dry_run:
+            # Serialize the server-validated V1Job object to clean JSON
+            sanitized = api.api_client.sanitize_for_serialization(created_job)
+            return json.dumps(sanitized, indent=2, default=str)
 
         # Get the uid from the newly created job
         controllerUid = created_job.metadata.uid

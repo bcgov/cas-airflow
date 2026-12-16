@@ -1,6 +1,7 @@
 from utils.backoff import retry_with_backoff
 from kubernetes import client, config
 from kubernetes.client.exceptions import ApiException
+import json
 import datetime
 import time
 import logging
@@ -27,7 +28,7 @@ def get_pod_name(namespace, pod_label_selector, core_v1):
 
 
 # Creates a job from a cronjob job_template
-def trigger_k8s_cronjob(cronjob_name, namespace):
+def trigger_k8s_cronjob(cronjob_name, namespace, dry_run=False):
     try:
         config.load_incluster_config()
     except:
@@ -65,10 +66,15 @@ def trigger_k8s_cronjob(cronjob_name, namespace):
         try:
             # Create a job from the job_template of the cronjob
             created_job = api.create_namespaced_job(
-                namespace=namespace, body=cronjob.spec.job_template)
+                namespace=namespace, body=cronjob.spec.job_template, dry_run="All" if dry_run else None)
         except ApiException as e:
             logging.critical(
                 "Exception when calling BatchV1Api->create_namespaced_job: %s\n" % e)
+
+        if dry_run:
+            # Serialize the server-validated V1Job object to clean JSON
+            sanitized = api.api_client.sanitize_for_serialization(created_job)
+            return json.dumps(sanitized, indent=2, default=str)
 
         # Get the uid from the newly created job
         controllerUid = created_job.metadata.uid

@@ -120,7 +120,7 @@ def trigger_k8s_cronjob(cronjob_name, namespace, dry_run=False):
         try:
             # Retrieve and print the log from the finished pod
             pod_log = core_v1.read_namespaced_pod_log(
-                name=pod_name, namespace=namespace, pretty=True, timestamps=True)
+                name=pod_name, namespace=namespace, pretty='true', timestamps=True)
             logging.critical(pod_log)
         except ApiException as e:
             logging.critical(

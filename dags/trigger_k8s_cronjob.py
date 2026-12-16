@@ -1,5 +1,3 @@
-from kubernetes.client.models.v1_cron_job import V1CronJob
-
 from utils.backoff import retry_with_backoff
 from kubernetes import client, config
 from kubernetes.client.exceptions import ApiException
@@ -7,10 +5,9 @@ import json
 import datetime
 import time
 import logging
-from typing import Literal
 
 # Retrieves a cron_job by name & namespace
-def get_cronjob(cronjob_name, namespace, batchApi: client.BatchV1Api) -> V1CronJob | Literal[False]:
+def get_cronjob(cronjob_name, namespace, batchApi):
     try:
         cronjobs = batchApi.list_namespaced_cron_job(namespace).items
         for job in cronjobs:
@@ -40,26 +37,21 @@ def trigger_k8s_cronjob(cronjob_name, namespace, dry_run=False):
     api = client.BatchV1Api()
     cronjob = get_cronjob(cronjob_name, namespace, api)
 
-    if cronjob != False and cronjob.spec.job_template.metadata and cronjob.metadata:
+    if cronjob:
         date_str = datetime.datetime.now().strftime("%Y%m%d%H%M%S")
         # Change the name of the job to be created to show that it was manually created at time: date_str
         cronjob.spec.job_template.metadata.name = f"{date_str}{cronjob.metadata.name}"[:63]
 
-        # job_template = cronjob.spec.job_template
-
         try:
-            if cronjob.metadata.name and cronjob.metadata.uid:
             # Create an OwnerReference object and add it to the metadata.owner_references list
-                owner_reference = client.V1OwnerReference(
-                  api_version=cronjob.api_version or 'batch/v1',
-                  controller=True,
-                  kind=cronjob.kind or 'CronJob',
-                  name=cronjob.metadata.name,
-                  uid=cronjob.metadata.uid
-                )
-                cronjob.spec.job_template.metadata.owner_references = [owner_reference]
-            else:
-                raise Exception('Missing metadata')
+            owner_reference = client.V1OwnerReference(
+              api_version=cronjob.api_version or 'batch/v1',
+              controller=True,
+              kind=cronjob.kind or 'CronJob',
+              name=cronjob.metadata.name,
+              uid=cronjob.metadata.uid
+            )
+            cronjob.spec.job_template.metadata.owner_references = [owner_reference]
         except ApiException as e:
             logging.critical(
                 "Exception when calling BatchV1Api->create_namespaced_job: %s\n" % e)
@@ -141,4 +133,4 @@ def trigger_k8s_cronjob(cronjob_name, namespace, dry_run=False):
 
     # get_cronjob() returned False
     else:
-        raise Exception("Could not find cronjob or metadata malformed")
+        raise Exception("Could not find cronjob")
